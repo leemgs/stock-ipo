@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="stock-ipo logo" width="100%">
+</p>
+
 
 # 📈 공모주 청약 단타 분석 프로그램
 
