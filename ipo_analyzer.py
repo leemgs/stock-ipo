@@ -14,6 +14,7 @@ from typing import List, Optional, Tuple
 from datetime import date
 from enum import Enum
 import sys
+import math
 
 # UTF-8 출력 보장
 if hasattr(sys.stdout, 'reconfigure'):
@@ -43,6 +44,32 @@ class IPOStock:
     expected_return_pct: float  # 예상 수익률 (%)
     strengths: List[str]  # 장점
     weaknesses: List[str]  # 단점
+
+
+    def __post_init__(self):
+        """Reject invalid financial inputs instead of silently accepting NaN."""
+        for field in ("ipo_price", "price_band_min", "price_band_max"):
+            value = getattr(self, field)
+            if type(value) is not int or value <= 0:
+                raise ValueError(f"{field} must be a positive integer")
+        if self.price_band_min > self.price_band_max:
+            raise ValueError("price_band_min exceeds price_band_max")
+        for field in ("mandatory_holding_pct", "available_float_pct"):
+            value = getattr(self, field)
+            if not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 100:
+                raise ValueError(f"{field} must be a finite percentage from 0 to 100")
+        for field in ("sector_avg_return_pct", "expected_return_pct"):
+            value = getattr(self, field)
+            if not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ValueError(f"{field} must be finite")
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("name must be a non-empty string")
+        if not isinstance(self.sector, str) or not self.sector.strip():
+            raise ValueError("sector must be a non-empty string")
+        for field in ("strengths", "weaknesses"):
+            value = getattr(self, field)
+            if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+                raise ValueError(f"{field} must be a list of strings")
 
 
 @dataclass

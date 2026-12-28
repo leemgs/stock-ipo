@@ -13,9 +13,9 @@ import sys
 import json as json_module
 
 # UTF-8 인코딩 강제 설정
-if sys.stdout.encoding != 'utf-8':
+if hasattr(sys.stdout, 'reconfigure') and sys.stdout.encoding != 'utf-8':
     sys.stdout.reconfigure(encoding='utf-8')
-if sys.stderr.encoding != 'utf-8':
+if hasattr(sys.stderr, 'reconfigure') and sys.stderr.encoding != 'utf-8':
     sys.stderr.reconfigure(encoding='utf-8')
 
 app = Flask(__name__)
@@ -25,9 +25,6 @@ app = Flask(__name__)
 app.json.ensure_ascii = False
 app.json.sort_keys = False
 
-# 템플릿 디렉토리가 없으면 생성
-if not os.path.exists('templates'):
-    os.makedirs('templates')
 
 
 @app.route('/')
@@ -48,13 +45,20 @@ def analyze():
             }), 400
         
         # 샘플 데이터 사용 또는 사용자 데이터 사용
-        use_sample = request.json.get('use_sample', True)
+        payload = request.get_json()
+        if not isinstance(payload, dict):
+            return jsonify({'success': False, 'error': 'JSON 객체가 필요합니다.'}), 400
+        use_sample = payload.get('use_sample', True)
+        if type(use_sample) is not bool:
+            return jsonify({'success': False, 'error': 'use_sample은 불리언이어야 합니다.'}), 400
         
         if use_sample:
             stocks = create_sample_ipo_data()
         else:
             # 사용자가 입력한 데이터로 IPOStock 생성
-            stocks_data = request.json.get('stocks', [])
+            stocks_data = payload.get('stocks', [])
+            if not isinstance(stocks_data, list):
+                return jsonify({'success': False, 'error': 'stocks 배열이 필요합니다.'}), 400
             stocks = []
             for stock_data in stocks_data:
                 stock = IPOStock(
@@ -164,8 +168,9 @@ if __name__ == '__main__':
     print("\n⚠️  주의: 이 서버는 개발용입니다. 실제 운영 환경에서는 사용하지 마세요.")
     print("   운영 환경에서는 Gunicorn, uWSGI 등의 WSGI 서버를 사용하세요.\n")
     
-    # Get debug mode from environment variable, default to True for development
-    import os
-    debug_mode = os.environ.get('FLASK_DEBUG', 'True').lower() == 'true'
-    
-    app.run(debug=debug_mode, host='0.0.0.0', port=5701)
+    # The debugger must never be exposed on a non-loopback interface.
+    debug_mode = os.environ.get('FLASK_DEBUG', 'False').lower() in ('1', 'true', 'yes')
+    host = os.environ.get('FLASK_HOST', '127.0.0.1')
+    if debug_mode and host not in ('127.0.0.1', 'localhost', '::1'):
+        raise SystemExit('Refusing to expose the Flask debugger on a non-loopback host.')
+    app.run(debug=debug_mode, host=host, port=5701)

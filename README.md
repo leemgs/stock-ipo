@@ -30,6 +30,8 @@ pip install -r requirements.txt
 python3 web_app.py
 ```
 
+개발 서버는 기본적으로 로컬 주소(127.0.0.1)에서만 실행되며 디버그 모드는 꺼져 있습니다.
+
 브라우저에서 `http://localhost:5701` 접속 후 "📊 샘플 데이터로 분석 시작" 버튼 클릭!
 
 ### 웹앱 특징
@@ -191,6 +193,14 @@ print(report)
 
 ---
 
+## 입력 검증 및 테스트
+
+```bash
+python -m unittest discover -s tests
+```
+
+공모가와 가격 밴드는 양의 정수, 의무보유확약 및 유통가능물량은 0~100%의 유한한 수치여야 합니다. NaN이나 무한대 등 잘못된 입력은 분석 전에 거부합니다. 테스트는 로컬 샘플과 검증 로직만 사용하며 주문이나 실시간 거래를 수행하지 않습니다.
+
 ## 🚀 배포 및 운영
 
 ### Ubuntu 서버 자동 실행
@@ -202,7 +212,7 @@ sudo systemctl enable stock-ipo.service
 sudo systemctl start stock-ipo.service
 ```
 
-포트 5701로 서비스가 자동 시작됩니다. 상세한 내용은 [DEPLOYMENT.md](DEPLOYMENT.md)를 참고하세요.
+제공된 systemd 서비스는 기존 포트 5701 네트워크 바인딩을 유지하며 디버그 모드를 끕니다. 실제 운영 환경에는 운영용 WSGI와 HTTPS 역방향 프록시를 권장합니다. 상세한 내용은 [DEPLOYMENT.md](DEPLOYMENT.md)를 참고하세요.
 
 ---
 
