@@ -8,6 +8,7 @@ IPO Analyzer Web Application
 from flask import Flask, render_template, request, jsonify
 from datetime import date, datetime
 from ipo_analyzer import IPOStock, IPOAnalyzer, create_sample_ipo_data
+from input_parsing import parse_price, parse_percentage
 import os
 import sys
 import json as json_module
@@ -64,14 +65,14 @@ def analyze():
                 stock = IPOStock(
                     name=stock_data['name'],
                     listing_date=datetime.strptime(stock_data['listing_date'], '%Y-%m-%d').date(),
-                    ipo_price=int(stock_data['ipo_price']),
-                    price_band_min=int(stock_data['price_band_min']),
-                    price_band_max=int(stock_data['price_band_max']),
-                    mandatory_holding_pct=float(stock_data['mandatory_holding_pct']),
-                    available_float_pct=float(stock_data['available_float_pct']),
+                    ipo_price=parse_price(stock_data['ipo_price']),
+                    price_band_min=parse_price(stock_data['price_band_min']),
+                    price_band_max=parse_price(stock_data['price_band_max']),
+                    mandatory_holding_pct=parse_percentage(stock_data['mandatory_holding_pct']),
+                    available_float_pct=parse_percentage(stock_data['available_float_pct']),
                     sector=stock_data['sector'],
-                    sector_avg_return_pct=float(stock_data['sector_avg_return_pct']),
-                    expected_return_pct=float(stock_data['expected_return_pct']),
+                    sector_avg_return_pct=parse_percentage(stock_data['sector_avg_return_pct']),
+                    expected_return_pct=parse_percentage(stock_data['expected_return_pct']),
                     strengths=stock_data.get('strengths', []),
                     weaknesses=stock_data.get('weaknesses', [])
                 )

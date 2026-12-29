@@ -56,11 +56,11 @@ class IPOStock:
             raise ValueError("price_band_min exceeds price_band_max")
         for field in ("mandatory_holding_pct", "available_float_pct"):
             value = getattr(self, field)
-            if not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 100:
+            if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 100:
                 raise ValueError(f"{field} must be a finite percentage from 0 to 100")
         for field in ("sector_avg_return_pct", "expected_return_pct"):
             value = getattr(self, field)
-            if not isinstance(value, (int, float)) or not math.isfinite(value):
+            if type(value) not in (int, float) or not math.isfinite(value):
                 raise ValueError(f"{field} must be finite")
         if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError("name must be a non-empty string")
